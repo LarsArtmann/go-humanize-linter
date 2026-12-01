@@ -12,7 +12,7 @@ fleet had grown rules H010 and H012 since the 2026-09-18 sweep.
 
 ## Results
 
-| Metric                  | 2026-08-10 (H001-H009) | 2026-09-18 (H010 only) | 2026-12-01 (all) |
+| Metric                  | 2026-10-08 (HEAD run)   | 2026-09-18 (H010 only) | 2026-12-01 (all) |
 | ----------------------- | ---------------------- | --------------------- | ---------------- |
 | Findings                | 5 (known, see below)   | 1                     | 18               |
 | Clear true positives    |                         | 0                     | 13               |

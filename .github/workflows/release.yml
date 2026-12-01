@@ -13,7 +13,58 @@ permissions:
   contents: write
 
 jobs:
+  build:
+    # One job per platform; each builds both binaries and uploads them as a
+    # workflow artifact for the release job to collect, checksum and publish.
+    runs-on: ubuntu-latest
+    env:
+      GOEXPERIMENT: jsonv2
+    strategy:
+      fail-fast: false
+      matrix:
+        goos: [linux, darwin, windows]
+        goarch: [amd64, arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Go directive guard (go.mod vs pinned Go versions)
+        run: ./scripts/check-go-directive.sh
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+
+      - name: Test
+        run: go test ./... -race -count=1
+
+      - name: Build both binaries for this platform
+        env:
+          VERSION: ${{ github.ref_name }}
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          ext=""
+          if [ "$GOOS" = "windows" ]; then ext=".exe"; fi
+          dir="dist/${GOOS}-${GOARCH}"
+          mkdir -p "$dir"
+          for binary in go-humanize-linter gohumanize; do
+            go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
+              -o "$dir/${binary}-${VERSION}-${GOOS}-${GOARCH}${ext}" "./cmd/${binary}/"
+          done
+
+      - name: Upload platform assets
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f4368fa186 # v4.6.2
+        with:
+          name: release-assets-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
   release:
+    needs: build
     runs-on: ubuntu-latest
     env:
       GOEXPERIMENT: jsonv2
@@ -32,17 +83,18 @@ jobs:
       - name: Test
         run: go test ./... -race -count=1
 
-      - name: Build CLI
-        env:
-          VERSION: ${{ github.ref_name }}
-        run: |
-          go build -ldflags "-X main.version=${VERSION}" -o "go-humanize-linter" ./cmd/go-humanize-linter/
+      - name: Collect platform assets
+        uses: actions/download-artifact@634f93e1f4593030264b87cfd0ba58420276a08b # v5.0.0
+        with:
+          pattern: release-assets-*
+          path: dist
+          merge-multiple: true
 
-      - name: Build singlechecker
-        env:
-          VERSION: ${{ github.ref_name }}
+      - name: Checksums
         run: |
-          go build -ldflags "-X main.version=${VERSION}" -o "gohumanize" ./cmd/gohumanize/
+          cd dist
+          sha256sum * > checksums.txt
+          cat checksums.txt
 
       - name: Create GitHub release with artifacts
         env:
@@ -51,10 +103,7 @@ jobs:
         run: |
           gh release view "$VERSION" >/dev/null 2>&1 || \
             gh release create "$VERSION" --title "$VERSION" --generate-notes --latest
-          gh release upload "$VERSION" \
-            "go-humanize-linter#go-humanize-linter-$VERSION-linux-amd64" \
-            "gohumanize#gohumanize-$VERSION-linux-amd64" \
-            --clobber
+          gh release upload "$VERSION" dist/* --clobber
 
   verify:
     # Proves the release is consumable instead of hand-polling the proxy.
