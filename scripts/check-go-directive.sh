@@ -46,8 +46,8 @@ done
 
 if [[ -f "$root/flake.nix" ]]; then
   while IFS= read -r attr; do
-    check flake.nix 'nix devShell Go package' "$(printf '%s' "${attr#go_}" | tr '_' '.')
-  done < <(sed -nE 's/.*pkgs\.(go_1_[0-9]+).*/\1/p' "$root/flake.nix" | tr '_' '.')
+    check flake.nix 'nix devShell Go package' "$(printf '%s' "${attr#go_}" | tr '_' '.')"
+  done < <(sed -nE 's/.*pkgs\.(go_1_[0-9]+).*/\1/p' "$root/flake.nix")
 fi
 
 if (( failures > 0 )); then
