@@ -5,6 +5,10 @@ on:
     tags:
       - "v*"
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -51,3 +55,24 @@ jobs:
             "go-humanize-linter#go-humanize-linter-$VERSION-linux-amd64" \
             "gohumanize#gohumanize-$VERSION-linux-amd64" \
             --clobber
+
+  verify:
+    # Proves the release is consumable instead of hand-polling the proxy.
+    # Needs: contents read (release assets), issues are not touched.
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+
+      - name: Post-release check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETRIES: "20"
+          SLEEP_SECONDS: "30"
+        run: ./scripts/post-release-check.sh "${{ github.ref_name }}"

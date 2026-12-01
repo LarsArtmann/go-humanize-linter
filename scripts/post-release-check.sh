@@ -6,7 +6,7 @@
 #   1. proxy.golang.org serves the version (.info through the go tool)
 #   2. `go get module@version` succeeds in a clean temp module
 #   3. pkg.go.dev has indexed the version
-#   4. the GitHub Release exists and carries the linux-amd64 assets
+#   4. the GitHub Release exists and carries both binaries as assets
 #
 # Usage: scripts/post-release-check.sh [version]   (default: latest v* tag)
 # Env:   RETRIES (default 10), SLEEP_SECONDS (default 30) for the retry loop.
@@ -39,15 +39,18 @@ export GOFLAGS=-mod=mod
 export GOEXPERIMENT=jsonv2
 export GOPROXY="https://proxy.golang.org,direct"
 
+# Accepts both the bare asset names (releases up to v0.6.0) and the
+# name-version-os-arch names every release from v0.7.0 on must carry.
 check_release_assets() {
   local version="$1" repo="$2"
   local assets
   assets="$(gh release view "$version" --repo "$repo" --json assets --jq '[.assets[].name] | join(" ")')"
-  for want in "go-humanize-linter-$version-linux-amd64" "gohumanize-$version-linux-amd64"; do
-    if [[ " $assets " != *" $want "* ]]; then
-      echo "missing asset $want (present: $assets)"
-      return 1
+  for binary in go-humanize-linter gohumanize; do
+    if [[ " $assets " =~ \ ${binary}(-${version}-[a-z0-9]+-[a-z0-9]+)?\  ]]; then
+      continue
     fi
+    echo "missing asset for $binary (present: $assets)"
+    return 1
   done
 }
 
@@ -70,12 +73,13 @@ retry() {
   shift
   local attempt=1
   while true; do
+    local status=0
     if declare -F "$1" > /dev/null; then
-      output="$("$@" 2>&1)"
+      output="$("$@" 2>&1)" || status=$?
     else
-      output="$(timeout "$timeout_seconds" "$@" 2>&1)"
+      output="$(timeout "$timeout_seconds" "$@" 2>&1)" || status=$?
     fi
-    if [[ $? -eq 0 ]]; then
+    if (( status == 0 )); then
       echo "ok    $label"
       return 0
     fi

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The nix devShell apps (`test`, `lint`, ...) now use Go 1.27 (was `go_1_26`, below the go.mod floor of 1.27, so `nix run .#lint` exited 3 without a diagnostic). The guard found this on its first run.
 - `BenchmarkH012Detector`, mirroring the H010 benchmark: the word-series detector costs about 44 µs and 253 allocations per scan of its positive fixture (H010: 32 µs, 195 allocations; AMD Ryzen AI Max+ 395, Go 1.27.4).
 - Weekly ritual workflow (`weekly-ritual.yml`, Mondays 06:00 UTC and on demand): a HEAD self-scan with `--verify-suppressions` (report uploaded as artifact) plus a watch on `dustin/go-humanize` tags against `.upstream-go-humanize-tag`. It opens one deduplicated `weekly-ritual` issue when something needs triage and closes it when clean. Triage steps: `docs/validation/weekly-ritual.md`.
+- `scripts/post-release-check.sh` and a `verify` job in `release.yml`: after a tag release, bounded checks (timeout, 20 retries x 30 s) prove proxy.golang.org serves the version, `go get` and `go build` succeed in a clean module, pkg.go.dev indexed it, and the GitHub Release carries both binaries. Each failure prints what failed, why, and the fix. Dry-run proven against v0.5.0 and v0.6.0.
+- All workflows declare a `concurrency` group (release and weekly ritual queue, CI cancels superseded runs on the same ref).
 
 ### Changed
 
