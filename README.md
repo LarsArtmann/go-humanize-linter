@@ -96,6 +96,24 @@ func main() {
 
 ### CLI
 
+Every GitHub Release (from v0.7.0) ships prebuilt binaries for linux, macOS
+and Windows on amd64 and arm64, named
+`go-humanize-linter-vX.Y.Z-<os>-<arch>` (`.exe` on Windows), plus a
+`checksums.txt`:
+
+```bash
+# Example: linux-arm64; verify against checksums.txt before trusting a binary
+gh release download v0.7.0 --repo LarsArtmann/go-humanize-linter \
+  --pattern 'go-humanize-linter-v0.7.0-linux-arm64' --pattern checksums.txt
+sha256sum --ignore-missing --check checksums.txt
+```
+
+Or build from source (needs `GOEXPERIMENT=jsonv2` and Go 1.27):
+
+```bash
+go install github.com/larsartmann/go-humanize-linter/cmd/go-humanize-linter@latest
+```
+
 ```bash
 # Scan a path (text output, exit 1 if findings, 0 if clean)
 go-humanize-linter ./...
@@ -152,9 +170,12 @@ go-humanize-linter --behavior-delta baseline.json ./...
 ### As a GitHub Action
 
 ```yaml
-- uses: LarsArtmann/go-humanize-linter@v0.5.0
+- uses: LarsArtmann/go-humanize-linter@v0.7.0
   with:
     path: ./...
+    # version: v0.7.0   # default "latest". Installs the prebuilt binary for the
+    #                  # runner's OS/arch when the release has one (checksum-verified);
+    #                  # older releases are built from source.
     # enable: H001,H003     # only run these rules
     # disable: H004          # skip these rules
     # format: sarif          # text (default), json, or sarif

@@ -12,7 +12,6 @@
 | #   | Task                                                                                     | Tier   | Effort | Status                                                                                        | Evidence                                                |
 | --- | ---------------------------------------------------------------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | T38 | Depth-2 nested-repo sweep support (`games/KeyCountdown`-style layouts)                   | Medium | M      | open — corpus sweeps miss nested modules                                                      | `docs/validation/2026-09-18_h010-sweep.md` (scope note) |
-| T39 | Multi-platform release artifacts (darwin/windows/arm64; today: linux-amd64 only)         | Medium | M      | open — carried since v0.2.0 planning                                                          | `.github/workflows/release.yml`; 09-02/09-09 reports    |
 | T29 | H011 rule: manual SI-string parsing (ParseSI)                                            | Medium | M      | deferred — zero corpus demand (2026-09-18 research); revisit on next upstream go-humanize tag | `rules.go` (H011 reserved); ROADMAP H011+               |
 
 ## Standing decisions (not tasks — do not re-litigate without the user)
