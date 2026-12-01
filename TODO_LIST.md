@@ -18,6 +18,7 @@
 | T38 | Depth-2 nested-repo sweep support (`games/KeyCountdown`-style layouts)                   | Medium | M      | open — corpus sweeps miss nested modules                                                      | `docs/validation/2026-09-18_h010-sweep.md` (scope note) |
 | T39 | Multi-platform release artifacts (darwin/windows/arm64; today: linux-amd64 only)         | Medium | M      | open — carried since v0.2.0 planning                                                          | `.github/workflows/release.yml`; 09-02/09-09 reports    |
 | T40 | Weekly self-scan + corpus-sweep ritual (CI schedule or checklist)                        | Medium | S      | open — proposed 3×, never started; red-main drifted 5 days once                               | `docs/status/2026-09-18_22-01` NEXT#29                  |
+| T41 | Restore green main: fix wrapcheck (`rules.go:66`) + varnamelen (`linter_test.go:658`) lint findings | High   | XS     | open — CI run 46567662519 (2026-12-01) lint job red; found during the 2026-12-01 pareto plan | `.github` lint annotations; plan `docs/planning/2026-12-01_14-24_SUPERB-pareto-unblock-main-guard-and-ship.html` |
 | T29 | H011 rule: manual SI-string parsing (ParseSI)                                            | Medium | M      | deferred — zero corpus demand (2026-09-18 research); revisit on next upstream go-humanize tag | `rules.go` (H011 reserved); ROADMAP H011+               |
 
 ## Standing decisions (not tasks — do not re-litigate without the user)

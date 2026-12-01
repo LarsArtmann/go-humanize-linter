@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Title</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS DARK — Dashboard template
+         Design language: form follows function. Primary colors on graphite.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        /* --- Primitive palette (Bauhaus Dark) --- */
+        --color-graphite: #0e0e10;
+        --color-graphite-2: #18181d;
+        --color-graphite-3: #16161a;
+        --color-bone: #f4f4f0;
+        --color-red: #ff6b6b;
+        --color-blue: #6eb5ff;
+        --color-yellow: #f4d35e;
+        --color-amber: #ffb347;
+        --color-hairline: rgba(244, 244, 240, 0.12);
+        --color-hairline-strong: rgba(244, 244, 240, 0.25);
+
+        /* --- Semantic layer (shared vocabulary with editorial template) --- */
+        --surface: var(--color-graphite);
+        --surface-raised: var(--color-graphite-2);
+        --surface-sunken: var(--color-graphite-3);
+        --text: var(--color-bone);
+        --text-muted: rgba(244, 244, 240, 0.72);
+        --text-faint: rgba(244, 244, 240, 0.45);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-amber);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 15%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 20%, transparent);
+
+        /* --- Shape --- */
+        --radius: 0px; /* Bauhaus default: sharp corners */
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      /* Sticky-header offset for anchor jumps */
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--surface);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .sidebar a {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        border-left: 2px solid transparent;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+        font-weight: 500;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        line-height: 1.1;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border-strong);
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 0.98rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 1.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--border-strong);
+      }
+      .hero-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--surface);
+        background: var(--accent);
+        padding: 0.3rem 0.7rem;
+        margin-bottom: 0.9rem;
+      }
+      .hero-subtitle {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0;
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 80px;
+        margin-bottom: 1rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 56px;
+        height: 56px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 24px;
+        left: 72px;
+        width: 48px;
+        height: 48px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        left: 140px;
+        width: 0;
+        height: 0;
+        border-left: 28px solid transparent;
+        border-right: 28px solid transparent;
+        border-bottom: 48px solid var(--warning);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .card-warning {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1.3rem;
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+        background: color-mix(
+          in srgb,
+          var(--problem) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-important {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 8%,
+          var(--surface-raised)
+        );
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges (used inside issue cards) --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        margin-bottom: 0.6rem;
+        color: var(--surface);
+      }
+      .severity-critical {
+        background: var(--problem);
+      }
+      .severity-important {
+        background: var(--warning);
+      }
+      .severity-nice {
+        background: var(--solution);
+      }
+
+      /* --- Inline badges (used in tables) --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.18rem 0.5rem;
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .badge-critical {
+        color: var(--problem);
+        border-color: var(--problem);
+      }
+      .badge-high {
+        color: var(--warning);
+        border-color: var(--warning);
+      }
+      .badge-medium {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .badge-low {
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        color: var(--solution);
+        border-color: var(--solution);
+      }
+
+      /* --- Callouts (used inside issues or standalone) --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.7rem 0.9rem;
+        border-left: 3px solid var(--border-strong);
+        background: color-mix(in srgb, var(--text) 5%, transparent);
+        font-size: 0.9rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(in srgb, var(--solution) 10%, transparent);
+      }
+      .callout-warning {
+        border-left-color: var(--warning);
+        background: color-mix(in srgb, var(--warning) 10%, transparent);
+      }
+
+      /* --- Stat cards / scorecards (aliased vocabulary) --- */
+      .stat-grid,
+      .scorecard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.75rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .stat-card,
+      .score-card {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        padding: 1.1rem 1rem;
+        position: relative;
+      }
+      .stat-card::before,
+      .score-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--border-strong);
+      }
+      .stat-bad,
+      .score-bad {
+        /* default top bar already set */
+      }
+      .stat-bad::before,
+      .score-bad::before {
+        background: var(--problem);
+      }
+      .stat-good::before,
+      .score-good::before {
+        background: var(--solution);
+      }
+      .stat-warn::before,
+      .score-warn::before {
+        background: var(--warning);
+      }
+      .stat-value,
+      .score {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+      .stat-bad .stat-value,
+      .score-bad .score {
+        color: var(--problem);
+      }
+      .stat-good .stat-value,
+      .score-good .score {
+        color: var(--solution);
+      }
+      .stat-warn .stat-value,
+      .score-warn .score {
+        color: var(--warning);
+      }
+      .stat-label,
+      .score-card .label {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-faint);
+        margin-top: 0.5rem;
+      }
+
+      /* --- Strengths list --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.8rem;
+        padding: 0.7rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--solution);
+        font-size: 1.1rem;
+        line-height: 1.4;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.9rem;
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--surface-raised);
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border-strong);
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:hover td {
+        background: var(--surface-raised);
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+        color: var(--surface);
+      }
+      .compare-before {
+        background: var(--problem);
+      }
+      .compare-after {
+        background: var(--solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--accent);
+      } /* func, type, struct, if, return */
+      .tok-type {
+        color: var(--warning);
+      } /* int, string, bool, error */
+      .tok-string {
+        color: var(--solution);
+      } /* "quoted strings" */
+      .tok-comment {
+        color: var(--text-faint);
+        font-style: italic;
+      }
+      .tok-func {
+        color: #74a9ff;
+      } /* function names */
+      .tok-number {
+        color: var(--accent);
+      } /* 42, 3.14 */
+      .tok-generic {
+        color: var(--problem);
+      } /* T, ID in generics */
+      .tok-builtin {
+        color: #4dd9ff;
+      } /* make, len, append */
+      .tok-punct {
+        color: var(--text-muted);
+      } /* { } ( ) ; = : */
+      .tok-attr {
+        color: var(--accent);
+      } /* Nix attribute names */
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 1px solid var(--border);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.35rem 0.7rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--surface-sunken);
+        border: 1px solid var(--border-strong);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--surface);
+        border-color: var(--accent);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--surface);
+        border-color: var(--problem);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--surface);
+        border-color: var(--solution);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids (responsive) --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC (alternative to sidebar) --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc h3 {
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1rem;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 800;
+        font-size: 1.5rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content h4 {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive --- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .stat-grid,
+        .scorecard {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports) -->
+    <div class="top-bar">
+      <span>PARETO EXECUTION PLAN</span>
+      <span>2026-12-01 14:24</span>
+      <span>go-humanize-linter</span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav>
+          <div class="label">Contents</div>
+          <a href="#summary">Summary</a>
+          <a href="#errata">Errata</a>
+          <a href="#graph">Execution Graph</a>
+          <a href="#tier1">Tier 1 (1%)</a>
+          <a href="#tier2">Tier 2 (4%)</a>
+          <a href="#tier3">Tier 3 (20%)</a>
+          <a href="#rest">Everything Else</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <div class="hero">
+          <div class="hero-badge">Pareto Plan</div>
+          <h1>Unblock main, then guard, measure and ship</h1>
+          <p class="hero-subtitle">
+            47 tasks, each at most 12 minutes. Covers every open item in TODO_LIST.md
+            (T34–T40, T29) plus the red-main lint failure CI reported today.
+          </p>
+        </div>
+
+        <h2 id="summary"><span class="num">00</span>Summary</h2>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-value">47</div>
+            <div class="stat-label">Tasks (max 12 min)</div>
+          </div>
+          <div class="stat-card stat-bad">
+            <div class="stat-value">10</div>
+            <div class="stat-label">Tier 1: red main + go-directive guard</div>
+          </div>
+          <div class="stat-card stat-warn">
+            <div class="stat-value">16</div>
+            <div class="stat-label">Tier 2: bench, weekly ritual, corpus re-sweep</div>
+          </div>
+          <div class="stat-card stat-good">
+            <div class="stat-value">21</div>
+            <div class="stat-label">Tier 3: release tooling, nested sweep, H011</div>
+          </div>
+        </div>
+
+        <div class="card card-problem">
+          <strong>Blocker found while planning: main is red</strong>
+          <span>
+            CI run 46567662519 (2026-12-01) fails in the lint job with two findings:
+            wrapcheck at rules.go:66 (coverageRule.Check) and varnamelen at
+            linter_test.go:658. Both landed via heuristic auto-commits. Tier 1 fixes
+            them before any feature work.
+          </span>
+        </div>
+
+        <div class="card card-solution">
+          <strong>Quick win: T34 CI guard (High, XS)</strong>
+          <span>
+            The go directive was bumped by tooling four times and went red within
+            minutes each time. A policy-in-code check in CI removes the whole class.
+          </span>
+        </div>
+
+        <h2 id="errata"><span class="num">01</span>Errata (backlog corrections)</h2>
+        <ul>
+          <li>All 9 TODO_LIST rows (T34–T40, T29) re-verified as open on 2026-12-01; none dropped.</li>
+          <li>New task T41 added to TODO_LIST.md: "Restore green main: fix wrapcheck + varnamelen lint findings" (not in the backlog before this plan).</li>
+          <li>T29 stays demand-gated: the plan stops after the corpus research step if demand is still zero.</li>
+          <li>ROADMAP themes (per-line diagnostics, type-aware detection, auto-fix, LSP, SARIF, plugin index) are vision, not TODOs, and are not planned here. The plugin-index submission (T18) is a standing decline.</li>
+        </ul>
+
+        <h2 id="graph"><span class="num">02</span>Execution Graph</h2>
+        <div class="card">
+          <?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.9.0" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1883 598"><svg class="d2-2600201976 d2-svg" width="1883" height="598" viewBox="-101 -101 1883 598"><rect x="-101" y="-101" width="1883" height="598" rx="0" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
+.d2-2600201976 .text {
+	font-family: "d2-2600201976-font-regular";
+}
+@font-face {
+	font-family: d2-2600201976-font-regular;
+	src: url("data:application/font-woff;base64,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");
+}]]></style><style type="text/css"><![CDATA[.shape {
+  shape-rendering: geometricPrecision;
+  stroke-linejoin: round;
+}
+.connection {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.blend {
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+
+		.d2-2600201976 .fill-N1{fill:#0A0F25;}
+		.d2-2600201976 .fill-N7{fill:#FFFFFF;}
+		.d2-2600201976 .fill-B1{fill:#0D32B2;}
+		.d2-2600201976 .stroke-B1{stroke:#0D32B2;}
+		.d2-2600201976 .stroke-B2{stroke:#0D32B2;}.appendix text.text{fill:#0A0F25}.md{--color-fg-default:#0A0F25;--color-fg-muted:#676C7E;--color-fg-subtle:#9499AB;--color-canvas-default:#FFFFFF;--color-canvas-subtle:#EEF1F8;--color-border-default:#0D32B2;--color-border-muted:#0D32B2;--color-neutral-muted:#EEF1F8;--color-accent-fg:#0D32B2;--color-accent-emphasis:#0D32B2;--color-attention-subtle:#676C7E;--color-danger-fg:red;}.light-code{display: block}.dark-code{display: none}]]></style><g class="bWFpbg=="><g class="shape" ></g><svg x="770" y="0" width="189" height="24" viewBox="0 0 189 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">Unblock main P01-P06 (T41)</text></g></svg></g><g class="Z3VhcmQ="><g class="shape" ></g><svg x="746" y="124" width="237" height="24" viewBox="0 0 237 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">Go-directive CI guard P07-P10 (T34)</text></g></svg></g><g class="YmVuY2g="><g class="shape" ></g><svg x="1471" y="248" width="210" height="24" viewBox="0 0 210 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">H012 benchmark P11-P13 (T35)</text></g></svg></g><g class="cml0dWFs"><g class="shape" ></g><svg x="1166" y="248" width="245" height="24" viewBox="0 0 245 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">Weekly self-scan ritual P14-P18 (T40)</text></g></svg></g><g class="c3dlZXA="><g class="shape" ></g><svg x="898" y="248" width="208" height="24" viewBox="0 0 208 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">Corpus re-sweep P19-P26 (T36)</text></g></svg></g><g class="cmVsZWFzZQ=="><g class="shape" ></g><svg x="617" y="248" width="221" height="24" viewBox="0 0 221 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">Post-release check P27-P32 (T37)</text></g></svg></g><g class="YXJ0aWZhY3Rz"><g class="shape" ></g><svg x="305" y="248" width="252" height="24" viewBox="0 0 252 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">Multi-platform artifacts P33-P38 (T39)</text></g></svg></g><g class="bmVzdGVk"><g class="shape" ></g><svg x="0" y="248" width="245" height="24" viewBox="0 0 245 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">Depth-2 nested sweep P39-P43 (T38)</text></g></svg></g><g class="aDAxMQ=="><g class="shape" ></g><svg x="881" y="372" width="242" height="24" viewBox="0 0 242 24" overflow="hidden"><g class="md md-native"><text x="0.000" y="18.000" class="md-text text fill-N1" fill="#0A0F25" font-size="16.000" xml:space="preserve">H011 (demand-gated) P44-P47 (T29)</text></g></svg></g><g class="KG1haW4gLSZndDsgZ3VhcmQpWzBd"><marker id="mk-d2-2600201976-3488378134" markerWidth="10" markerHeight="12" refX="7" refY="6" viewBox="0 0 10 12" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0,0 10,6 0,12" fill="#0D32B2" class="connection fill-B1" stroke-width="2" /> </marker><path d="M 864.75 26 C 864.75 64 864.75 84 864.75 120" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><g class="KGd1YXJkIC0mZ3Q7IGJlbmNoKVswXQ=="><path d="M 985.242444 146.502676 C 1457.449951 187.664993 1576 208 1576 244" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><g class="KGd1YXJkIC0mZ3Q7IHJpdHVhbClbMF0="><path d="M 948.478963 148.289322 C 1220.099976 188 1288.5 208 1288.5 244" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><g class="KGd1YXJkIC0mZ3Q7IHN3ZWVwKVswXQ=="><path d="M 892.823535 148.821412 C 979.799988 188 1002 208 1002 244" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><g class="KGd1YXJkIC0mZ3Q7IHJlbGVhc2UpWzBd"><path d="M 836.676465 148.821412 C 749.700012 188 727.5 208 727.5 244" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><g class="KGd1YXJkIC0mZ3Q7IGFydGlmYWN0cylbMF0="><path d="M 779.020101 148.282843 C 501 188 431 208 431 244" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><g class="KGd1YXJkIC0mZ3Q7IG5lc3RlZClbMF0="><path d="M 744.506908 146.166091 C 247.298996 187.600006 122.5 208 122.5 244" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><g class="KHN3ZWVwIC0mZ3Q7IGgwMTEpWzBd"><path d="M 1002 274 C 1002 312 1002 332 1002 368" stroke="#0D32B2" fill="none" class="connection stroke-B1" style="stroke-width:2;" marker-end="url(#mk-d2-2600201976-3488378134)" mask="url(#d2-2600201976)" /></g><mask id="d2-2600201976" maskUnits="userSpaceOnUse" x="-101" y="-101" width="1883" height="598">
+<rect x="-101" y="-101" width="1883" height="598" fill="white"></rect>
+
+</mask></svg></svg>
+
+        </div>
+
+        <h2 id="tier1"><span class="num">03</span>Tier 1: the 1% that unblocks everything (P01–P10)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task</th><th>Source</th><th>Impact</th><th>Effort</th><th>Customer value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>P01</td><td>Diagnose wrapcheck at rules.go:66: read the wrapcheck config, reproduce with <code>nix run .#lint</code></td><td>T41</td><td><span class="badge badge-critical">Critical</span></td><td>8 min</td><td>Restores trust in CI</td></tr>
+            <tr><td>P02</td><td>Fix the wrapcheck finding in coverageRule.Check (explicit %w wrap or rule-scoped exclusion if the SDK call is the boundary)</td><td>T41</td><td><span class="badge badge-critical">Critical</span></td><td>10 min</td><td>Green main</td></tr>
+            <tr><td>P03</td><td>Fix varnamelen at linter_test.go:658 (rename <code>r</code> to a scope-fitting name)</td><td>T41</td><td><span class="badge badge-critical">Critical</span></td><td>8 min</td><td>Green main</td></tr>
+            <tr><td>P04</td><td>Run <code>nix run .#lint</code> and <code>nix run .#test</code> locally until both pass</td><td>T41</td><td><span class="badge badge-critical">Critical</span></td><td>10 min</td><td>No regression</td></tr>
+            <tr><td>P05</td><td>Confirm CI green on main with <code>gh run watch</code> (also GOWORK=off test)</td><td>T41</td><td><span class="badge badge-high">High</span></td><td>10 min</td><td>Verified, not assumed</td></tr>
+            <tr><td>P06</td><td>Record T41 in CHANGELOG, remove from TODO_LIST</td><td>T41</td><td><span class="badge badge-medium">Medium</span></td><td>6 min</td><td>Honest docs</td></tr>
+            <tr><td>P07</td><td>Write <code>scripts/check-go-directive.sh</code>: allowed range policy in code (go.mod directive vs pinned CI go-version)</td><td>T34</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>No more surprise red main</td></tr>
+            <tr><td>P08</td><td>Test the guard with temp go.mod fixtures (in range, too high, too low, malformed)</td><td>T34</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Guard proven</td></tr>
+            <tr><td>P09</td><td>Wire the guard as the first step of ci.yml and release.yml (before setup-go)</td><td>T34</td><td><span class="badge badge-high">High</span></td><td>10 min</td><td>Fail in seconds, not minutes</td></tr>
+            <tr><td>P10</td><td>Document the guard in AGENTS.md gotcha + CHANGELOG, close T34</td><td>T34</td><td><span class="badge badge-medium">Medium</span></td><td>8 min</td><td>Policy is discoverable</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="tier2"><span class="num">04</span>Tier 2: the 4% that keeps it healthy (P11–P26)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task</th><th>Source</th><th>Impact</th><th>Effort</th><th>Customer value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>P11</td><td>Read the H010 benchmark shape (bench_test.go:37) and pick H012 fixtures</td><td>T35</td><td><span class="badge badge-medium">Medium</span></td><td>8 min</td><td>Perf visibility</td></tr>
+            <tr><td>P12</td><td>Add <code>BenchmarkH012Detector</code> mirroring the H010 shape</td><td>T35</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Perf visibility</td></tr>
+            <tr><td>P13</td><td>Run the benchmark once, lint, CHANGELOG, close T35</td><td>T35</td><td><span class="badge badge-low">Low</span></td><td>8 min</td><td>Baseline number</td></tr>
+            <tr><td>P14</td><td>Draft <code>.github/workflows/weekly-ritual.yml</code>: schedule, permissions, manual trigger</td><td>T40</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Red main never drifts 5 days again</td></tr>
+            <tr><td>P15</td><td>Self-scan step: build a HEAD binary, scan the repo and the consumer corpus</td><td>T40</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Dogfooded linter</td></tr>
+            <tr><td>P16</td><td>Upload the scan report as artifact; open an issue on failure</td><td>T40</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Actionable signal</td></tr>
+            <tr><td>P17</td><td>Write <code>docs/validation/weekly-ritual.md</code> checklist (what to triage, how)</td><td>T40</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Repeatable ritual</td></tr>
+            <tr><td>P18</td><td>Validate with actionlint, CHANGELOG, close T40</td><td>T40</td><td><span class="badge badge-low">Low</span></td><td>8 min</td><td>Workflow that runs</td></tr>
+            <tr><td>P19</td><td>Build HEAD binary to /tmp; record PATH store commit vs <code>git rev-parse --short HEAD</code></td><td>T36</td><td><span class="badge badge-high">High</span></td><td>8 min</td><td>Results from HEAD, not a stale snapshot</td></tr>
+            <tr><td>P20</td><td>Run the corpus sweep over ~/projects with the fresh binary</td><td>T36</td><td><span class="badge badge-high">High</span></td><td>10 min</td><td>Real-world precision evidence</td></tr>
+            <tr><td>P21</td><td>Diff findings against the 2026-08-10 and 2026-09-18 sweeps</td><td>T36</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Detection shifts made visible</td></tr>
+            <tr><td>P22</td><td>Triage new findings: true positive vs false positive, per finding</td><td>T36</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>FP rate stays near zero</td></tr>
+            <tr><td>P23</td><td>Add negative fixtures and tests for every false positive found</td><td>T36</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>FPs cannot return</td></tr>
+            <tr><td>P24</td><td>Write <code>docs/validation/2026-12-01_corpus-resweep.md</code></td><td>T36</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Honest evidence</td></tr>
+            <tr><td>P25</td><td>Check gogenfilter v3.6.1 skip rate (generated-file detection delta vs 2.8%)</td><td>T36</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Known blind spot measured</td></tr>
+            <tr><td>P26</td><td>CHANGELOG, close T36</td><td>T36</td><td><span class="badge badge-low">Low</span></td><td>6 min</td><td>Docs current</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="tier3"><span class="num">05</span>Tier 3: the 20% that ships value (P27–P43)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task</th><th>Source</th><th>Impact</th><th>Effort</th><th>Customer value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>P27</td><td>Read the go-release skill and the 2026-09-19_12-08 status NEXT#4</td><td>T37</td><td><span class="badge badge-medium">Medium</span></td><td>10 min</td><td>Release confidence</td></tr>
+            <tr><td>P28</td><td>Write <code>scripts/post-release-check.sh</code>: proxy version list, go get, pkg.go.dev</td><td>T37</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Release confidence</td></tr>
+            <tr><td>P29</td><td>Add bounded timeouts, retries and user-facing error text (what, why, fix)</td><td>T37</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>No hanging checks</td></tr>
+            <tr><td>P30</td><td>Dry-run against the v0.5.0 tag</td><td>T37</td><td><span class="badge badge-medium">Medium</span></td><td>10 min</td><td>Proven script</td></tr>
+            <tr><td>P31</td><td>Wire as a post-release job in release.yml</td><td>T37</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Automatic</td></tr>
+            <tr><td>P32</td><td>Document in CONTRIBUTING + AGENTS.md, CHANGELOG, close T37</td><td>T37</td><td><span class="badge badge-low">Low</span></td><td>8 min</td><td>Docs current</td></tr>
+            <tr><td>P33</td><td>Plan the platform matrix (linux/darwin/windows × amd64/arm64) for both binaries</td><td>T39</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Mac and Windows users</td></tr>
+            <tr><td>P34</td><td>Build-matrix step in release.yml (GOOS/GOARCH)</td><td>T39</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Mac and Windows users</td></tr>
+            <tr><td>P35</td><td>Upload all assets with OS/arch in the file name</td><td>T39</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Easy download</td></tr>
+            <tr><td>P36</td><td>Publish a sha256 checksums file</td><td>T39</td><td><span class="badge badge-medium">Medium</span></td><td>10 min</td><td>Verifiable downloads</td></tr>
+            <tr><td>P37</td><td>action.yml: pick the asset by runner OS/arch</td><td>T39</td><td><span class="badge badge-high">High</span></td><td>12 min</td><td>Action works everywhere</td></tr>
+            <tr><td>P38</td><td>Test via workflow_dispatch, document, CHANGELOG, close T39</td><td>T39</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Verified release</td></tr>
+            <tr><td>P39</td><td>Design depth-2 nested-module discovery (go.mod search, depth ≤ 2)</td><td>T38</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Complete sweeps</td></tr>
+            <tr><td>P40</td><td>Implement the discovery in the sweep path (walker or script)</td><td>T38</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>Complete sweeps</td></tr>
+            <tr><td>P41</td><td>Tests with a nested-layout fixture</td><td>T38</td><td><span class="badge badge-medium">Medium</span></td><td>12 min</td><td>No regressions</td></tr>
+            <tr><td>P42</td><td>Run on a games/KeyCountdown-style layout, write the scope note</td><td>T38</td><td><span class="badge badge-low">Low</span></td><td>12 min</td><td>Evidence</td></tr>
+            <tr><td>P43</td><td>CHANGELOG, close T38</td><td>T38</td><td><span class="badge badge-low">Low</span></td><td>6 min</td><td>Docs current</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="rest"><span class="num">06</span>Everything else: demand-gated H011 (P44–P47)</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Task</th><th>Source</th><th>Impact</th><th>Effort</th><th>Customer value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>P44</td><td>Research the corpus for ParseSI hand-rolls (demand gate)</td><td>T29</td><td><span class="badge badge-low">Low</span></td><td>12 min</td><td>Gated: only if demand exists</td></tr>
+            <tr><td>P45</td><td>If demand: write the H011 detector. If zero demand: record the result and stop here</td><td>T29</td><td><span class="badge badge-low">Low</span></td><td>12 min</td><td>Gated</td></tr>
+            <tr><td>P46</td><td>H011 fixtures and tests (positive + negative)</td><td>T29</td><td><span class="badge badge-low">Low</span></td><td>12 min</td><td>Gated</td></tr>
+            <tr><td>P47</td><td>docs/rules/H011.md, DOMAIN_LANGUAGE, CHANGELOG</td><td>T29</td><td><span class="badge badge-low">Low</span></td><td>12 min</td><td>Gated</td></tr>
+          </tbody>
+        </table>
+      </main>
+    </div>
+
+    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        var nav = document.querySelector("[data-nav]");
+        if (!nav) return;
+        var links = nav.querySelectorAll('a[href^="#"]');
+        var ids = Array.from(links).map(function (l) {
+          return l.getAttribute("href").slice(1);
+        });
+        var sections = ids
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+        if (!sections.length) return;
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                links.forEach(function (link) {
+                  link.classList.toggle(
+                    "active",
+                    link.getAttribute("href") === "#" + entry.target.id,
+                  );
+                });
+              }
+            });
+          },
+          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+        );
+        sections.forEach(function (s) {
+          observer.observe(s);
+        });
+      })();
+    </script>
+  </body>
+</html>
