@@ -108,7 +108,7 @@ gh release download v0.7.0 --repo LarsArtmann/go-humanize-linter \
 sha256sum --ignore-missing --check checksums.txt
 ```
 
-Or build from source (needs `GOEXPERIMENT=jsonv2` and Go 1.27):
+Or build from source (needs Go 1.27):
 
 ```bash
 go install github.com/larsartmann/go-humanize-linter/cmd/go-humanize-linter@latest
@@ -225,6 +225,6 @@ nix run .#lint       # run golangci-lint
 nix run .#build      # build all packages
 ```
 
-Direct Go commands require `GOEXPERIMENT=jsonv2` (a dependency uses `encoding/json/v2`).
+Direct Go commands work without any environment variable (Go 1.27 ships `encoding/json/v2`).
 
 ## Requirements

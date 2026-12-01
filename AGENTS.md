@@ -129,15 +129,13 @@ Confidence assignment per rule:
 - `ConfidenceMedium`: unit slice without div1024 (H001), weaker signal combinations
 - `ConfidenceLow`: minimal signal matches
 
-## Critical: GOEXPERIMENT=jsonv2 REQUIRED
+## Toolchain: Go 1.27, no `GOEXPERIMENT` needed
 
-Depends on go-finding which uses `encoding/json/v2`. All `go` commands need:
+`go-finding` uses `encoding/json/v2`. That needed `GOEXPERIMENT=jsonv2` on Go 1.26; **on Go 1.27 it is not needed**. Verified 2026-12-01: `env -u GOEXPERIMENT go build ./...` passes on go1.27.4, and the variable was removed the same day from every workflow, `flake.nix`, `action.yml`, `scripts/post-release-check.sh` and both integration tests. Do not reintroduce it, and do not cite it as a blocker for upstream consumption: an earlier session did, without running a build; the real gate for any consumer is the `go.mod` `go` directive (this module requires 1.27).
 
-- `GOEXPERIMENT=jsonv2`
+**The repo is PUBLIC since 2026-09-09, and all 4 sibling deps are PUBLIC (verified via anonymous `go get` through proxy.golang.org).** `GOPRIVATE`/`GONOSUMDB` are no longer needed anywhere: they have been removed from the workflows, flake.nix, README, CONTRIBUTING, action.yml, and the integration tests. No environment variable is required either. Auth cleanup is COMPLETE: the 5 `DEPLOY_KEY_*` GitHub secrets were deleted 2026-09-18 (after multiple green CI runs on the cleaned workflows) and the four dep-repo read-only deploy keys were deleted 2026-09-19 — zero deploy keys remain anywhere.
 
-**The repo is PUBLIC since 2026-09-09, and all 4 sibling deps are PUBLIC (verified via anonymous `go get` through proxy.golang.org).** `GOPRIVATE`/`GONOSUMDB` are no longer needed anywhere: they have been removed from the workflows, flake.nix, README, CONTRIBUTING, action.yml, and the integration tests. Only `GOEXPERIMENT=jsonv2` is required. Auth cleanup is COMPLETE: the 5 `DEPLOY_KEY_*` GitHub secrets were deleted 2026-09-18 (after multiple green CI runs on the cleaned workflows) and the four dep-repo read-only deploy keys were deleted 2026-09-19 — zero deploy keys remain anywhere.
-
-Use `nix run .#test` / `nix run .#lint` (sets env automatically).
+Use `nix run .#test` / `nix run .#lint` for the pinned toolchain.
 
 ## Dependencies
 
@@ -174,7 +172,6 @@ nix run .#coverage      # go test with coverage report
 Direct Go commands:
 
 ```bash
-export GOEXPERIMENT=jsonv2
 go build ./...
 go test ./... -race -count=1
 go vet ./...

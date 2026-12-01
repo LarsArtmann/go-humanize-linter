@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `GOEXPERIMENT=jsonv2` is no longer set or required anywhere (workflows, `action.yml`, `flake.nix`, `scripts/post-release-check.sh`, the integration tests, and the docs). Go 1.27 ships `encoding/json/v2`, so the setting was a no-op; the README and CONTRIBUTING now say no environment variable is needed.
+
 ### Added
 
 - `scripts/check-go-directive.sh`: a CI guard (first step of ci.yml and release.yml, before Setup Go) that fails when the go.mod `go` directive disagrees with the `go-version` pins in the workflows and `action.yml` or with the `flake.nix` `go_1_XX` devShell package. Tooling bumped the directive four times without repinning and main went red within minutes each time; a one-sided bump now fails in seconds.

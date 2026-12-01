@@ -14,16 +14,9 @@ Thanks for your interest in contributing to go-humanize-linter!
 ### Prerequisites
 
 - **Go 1.27+**
-- **Nix** (recommended) — all build commands set the required env vars automatically
+- **Nix** (recommended) — runs every build command in a pinned toolchain
 
-### Required Environment Variables
-
-All `go` commands require:
-
-```bash
-```
-
-(Nix sets it automatically. All dependencies are public — no `GOPRIVATE` setup needed.)
+No environment variables are required: Go 1.27 ships `encoding/json/v2` (which a dependency uses), so the `GOEXPERIMENT=jsonv2` setting that older versions of this README asked for is obsolete. All dependencies are public, so there is no `GOPRIVATE` setup either.
 
 ### Build Commands (via Nix)
 
