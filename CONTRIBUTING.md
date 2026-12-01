@@ -212,3 +212,27 @@ A typical PR-check workflow:
 
 This catches silent regressions (a refactor that drops a finding) and silent
 noise additions (a detector broadening that introduces new findings) equally.
+
+## Releasing
+
+Pushing a `v*` tag runs `release.yml`: tests, both binaries, a GitHub Release
+with notes. Never tag while main is red; the tag freezes the workflow file.
+
+The `verify` job then runs `scripts/post-release-check.sh <tag>`, which waits
+for the module proxy and proves the release is consumable:
+
+1. proxy.golang.org serves the version
+2. `go get` and `go build` succeed in a clean temporary module
+3. pkg.go.dev indexed the version
+4. the GitHub Release carries both binaries
+
+Every check has a timeout and bounded retries; a failure prints what failed,
+why, and how to fix it. Run it by hand (defaults to the latest `v*` tag):
+
+```sh
+scripts/post-release-check.sh            # latest tag
+RETRIES=1 SLEEP_SECONDS=0 scripts/post-release-check.sh v0.6.0
+```
+
+After the workflow runs, curate the auto-generated notes with
+`gh release edit <tag> --notes-file`.
