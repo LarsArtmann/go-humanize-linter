@@ -31,9 +31,13 @@ find_depth1() {
 find_depth2() {
   local category child
   while IFS= read -r category; do
-    [[ -f "$category/go.mod" ]] && continue
+    if [[ -f "$category/go.mod" ]]; then
+      continue
+    fi
     while IFS= read -r child; do
-      [[ -f "$child/go.mod" ]] && printf '%s\n' "$child"
+      if [[ -f "$child/go.mod" ]]; then
+        printf '%s\n' "$child"
+      fi
     done < <(find "$category" -mindepth 1 -maxdepth 1 -type d \
       ! -name '.*' ! -name '*.bak' ! -name vendor ! -name testdata \
       ! -name node_modules ! -name archived ! -name forks ! -name __debug \
