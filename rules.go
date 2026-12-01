@@ -2,6 +2,7 @@ package humanizelint
 
 import (
 	"context"
+	"fmt"
 	"go/ast"
 	"go/token"
 	"sync"
@@ -63,7 +64,12 @@ func (r *coverageRule) Coverage(_ context.Context, _ string) (int, []string) {
 // Check runs the wrapped rule with a scan sink in the context so the walker
 // records exactly how many files THIS rule's scan parsed.
 func (r *coverageRule) Check(ctx context.Context, dir string) ([]finding.Finding, error) {
-	return r.RuleFunc.Check(contextWithScanSink(ctx, &r.scanned), dir)
+	findings, err := r.RuleFunc.Check(contextWithScanSink(ctx, &r.scanned), dir)
+	if err != nil {
+		return nil, fmt.Errorf("rule %s: %w", r.ID(), err)
+	}
+
+	return findings, nil
 }
 
 // DefaultRegistry returns a Registry pre-loaded with all humanize-lint rules,

@@ -655,9 +655,9 @@ func TestDefaultRegistry_CoverageEvidence(t *testing.T) {
 		t.Fatalf("fixture %s has no walkable Go files — test is vacuous", dir)
 	}
 
-	r := humanizelint.DefaultRegistry()
+	registry := humanizelint.DefaultRegistry()
 
-	report, err := r.Run(context.Background(), dir)
+	report, err := registry.Run(context.Background(), dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -666,7 +666,7 @@ func TestDefaultRegistry_CoverageEvidence(t *testing.T) {
 		t.Fatal("expected non-zero filesScanned — the coverage wrapper is not reporting evidence")
 	}
 
-	for _, rule := range r.All() {
+	for _, rule := range registry.All() {
 		cov, ok := rule.(linter.CoverageReporter)
 		if !ok {
 			t.Errorf("rule %s does not implement CoverageReporter", rule.ID())
@@ -684,7 +684,7 @@ func TestDefaultRegistry_CoverageEvidence(t *testing.T) {
 		}
 	}
 
-	if want := len(r.All()) * walked; report.Summary.FilesScanned != want {
+	if want := len(registry.All()) * walked; report.Summary.FilesScanned != want {
 		t.Errorf("summary filesScanned=%d, want %d (N rules × F files accumulation)", report.Summary.FilesScanned, want)
 	}
 }
@@ -692,9 +692,9 @@ func TestDefaultRegistry_CoverageEvidence(t *testing.T) {
 func TestDefaultRegistry_RunOnRelTime(t *testing.T) {
 	t.Parallel()
 
-	r := humanizelint.DefaultRegistry()
+	registry := humanizelint.DefaultRegistry()
 
-	report, err := r.Run(context.Background(), testdataDir(t, "h003_reltime"))
+	report, err := registry.Run(context.Background(), testdataDir(t, "h003_reltime"))
 	if err != nil {
 		t.Fatal(err)
 	}
