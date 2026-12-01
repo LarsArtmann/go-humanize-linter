@@ -58,7 +58,7 @@ Each rule requires **multiple corroborating signals** in the same function:
 
 - **H001**: byte-unit strings + division by 1024, OR "KMGTPE" index, OR unit slice, OR 3+ unit strings. Size-bucket lookup tables (switch or unit-slice WITHOUT div1024) are excluded as false positives. Unit-slice matches without div1024 are lowered to `ConfidenceMedium`.
 - **H002**: grouping signal (mod-3 or step-by-3 or digit-conversion) + separator writing
-- **H003**: time-difference computation + "ago" string + time threshold comparison
+- **H003**: time-difference computation + "ago" string + time threshold comparison. Without the threshold comparison the finding is `ConfidenceMedium` (corpus sweep 2026-12-01: threshold-less hits were an error message and a prose sentence; fixture `h003_no_threshold`)
 - **H004**: `if x == 1` on simple identifier (not `len(x)`) where branch contains strings AND function returns string type; OR singular/plural params. Suggests `english.PluralWord` / `english.Plural` (NOT `humanize.Plural` which does not exist).
 - **H005**: division by power of 1000 + K/M/G/T suffix (excludes byte units). Embedded suffixes must live in a FORMAT string (literal contains `%`) — prose that merely ends in an SI-prefix letter (e.g., a "THROUGHPUT" table header beside a /1e3 millisecond conversion, seen in go-cqrs-lite) is excluded; standalone "K"/"M" literals still count. Regression-guarded by the `h005_negative` benchmark-row fixture.
 - **H006**: nested `strings.TrimRight(strings.TrimRight(x, "0"), ".")`
