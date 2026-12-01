@@ -11,7 +11,7 @@
 
 | #   | Task                                                                                     | Tier   | Effort | Status                                                                                        | Evidence                                                |
 | --- | ---------------------------------------------------------------------------------------- | ------ | ------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| T29 | H011 rule: manual SI-string parsing (ParseSI)                                            | Medium | M      | deferred — zero corpus demand (2026-09-18 research); revisit on next upstream go-humanize tag | `rules.go` (H011 reserved); ROADMAP H011+               |
+| T29 | H011 rule: manual SI-string parsing (ParseSI)                                            | Medium | M      | deferred — zero corpus demand (2026-09-18 research; re-verified 2026-12-01: no Go file under `~/projects` pairs `ParseFloat` with an SI-suffix character class); the weekly ritual now opens an issue when upstream tags, revisit then | `rules.go` (H011 reserved); ROADMAP H011+               |
 
 ## Standing decisions (not tasks — do not re-litigate without the user)
 
