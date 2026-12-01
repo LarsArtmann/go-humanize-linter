@@ -84,7 +84,7 @@ jobs:
         run: go test ./... -race -count=1
 
       - name: Collect platform assets
-        uses: actions/download-artifact@634f93e1f4593030264b87cfd0ba58420276a08b # v5.0.0
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           pattern: release-assets-*
           path: dist
@@ -93,7 +93,7 @@ jobs:
       - name: Checksums
         run: |
           cd dist
-          sha256sum * > checksums.txt
+          sha256sum -- ./* > checksums.txt
           cat checksums.txt
 
       - name: Create GitHub release with artifacts

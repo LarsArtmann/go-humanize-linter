@@ -38,7 +38,7 @@ inputs:
     required: false
     default: ""
   version:
-    description: "Version of go-humanize-linter to install (e.g. v0.4.0)"
+    description: "Version of go-humanize-linter to install (e.g. v0.7.0). Installs the prebuilt binary for the runner platform when the release has one, otherwise builds from source."
     required: false
     default: "latest"
 
@@ -46,15 +46,56 @@ runs:
   using: "composite"
   steps:
     - name: Set up Go
-      uses: actions/setup-go@v7
+      # Only used by the source-build fallback (releases before v0.7.0 ship
+      # no prebuilt binaries).
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version: "1.27"
 
     - name: Install go-humanize-linter
       shell: bash
       env:
+        GH_TOKEN: ${{ github.token }}
+        REPOSITORY: LarsArtmann/go-humanize-linter
+        WANT_VERSION: ${{ inputs.version }}
+        RUNNER_OS_NAME: ${{ runner.os }}
+        RUNNER_ARCH_NAME: ${{ runner.arch }}
         GOEXPERIMENT: jsonv2
-      run: go install github.com/larsartmann/go-humanize-linter/cmd/go-humanize-linter@${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        version="$WANT_VERSION"
+        if [ "$version" = "latest" ]; then
+          version="$(gh release view --repo "$REPOSITORY" --json tagName --jq .tagName)"
+        fi
+        case "$RUNNER_OS_NAME" in
+          Linux) goos=linux ;;
+          macOS) goos=darwin ;;
+          Windows) goos=windows ;;
+          *) echo "go-humanize-linter action: unsupported runner OS '$RUNNER_OS_NAME'"; exit 1 ;;
+        esac
+        case "$RUNNER_ARCH_NAME" in
+          X64) goarch=amd64 ;;
+          ARM64) goarch=arm64 ;;
+          *) echo "go-humanize-linter action: unsupported runner architecture '$RUNNER_ARCH_NAME'"; exit 1 ;;
+        esac
+        ext=""
+        if [ "$goos" = "windows" ]; then ext=".exe"; fi
+        asset="go-humanize-linter-${version}-${goos}-${goarch}${ext}"
+
+        bindir="$RUNNER_TEMP/go-humanize-linter-bin"
+        mkdir -p "$bindir"
+        download="$(mktemp -d)"
+        if gh release download "$version" --repo "$REPOSITORY" \
+             --pattern "$asset" --pattern checksums.txt --dir "$download"; then
+          echo "installing prebuilt $asset"
+          (cd "$download" && sha256sum --ignore-missing --check checksums.txt)
+          cp "$download/$asset" "$bindir/go-humanize-linter${ext}"
+          chmod +x "$bindir/go-humanize-linter${ext}"
+        else
+          echo "no prebuilt binary for $asset; building $version from source (prebuilt binaries exist from v0.7.0)"
+          GOBIN="$bindir" go install "github.com/larsartmann/go-humanize-linter/cmd/go-humanize-linter@${version}"
+        fi
+        echo "$bindir" >> "$GITHUB_PATH"
 
     - name: Run go-humanize-linter
       shell: bash
