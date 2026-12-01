@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Nothing yet.
+- CI lint job on main went red on 2026-12-01 (run 46567662519): `wrapcheck` at `rules.go:66` (`coverageRule.Check` returned the wrapped rule's error unwrapped) and `varnamelen` at `linter_test.go:658`. `coverageRule.Check` now wraps with `rule %s: %w`, the test variable is named `registry`. Main is green again (run 46571186476).
 
 ## [0.6.0] - 2026-11-04
 
