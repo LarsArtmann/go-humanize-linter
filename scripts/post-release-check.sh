@@ -120,7 +120,7 @@ trap 'rm -rf "$workdir"' EXIT
 ) || fail "go build ${module}/... failed in a consumer module" \
   "the released source does not compile outside this repository" \
   "a dependency or go directive in the tag is not resolvable for consumers" \
-  "inspect: go build ${module}/... in a clean module with GOEXPERIMENT=jsonv2"
+  "inspect: go build ${module}/... in a clean module"
 
 retry "pkg.go.dev indexed the version" python3 - "$module" "$version" <<'PY' ||
 import sys, urllib.request

@@ -134,9 +134,7 @@ func TestCustomGCLIntegration(t *testing.T) {
 	buildCmd := exec.CommandContext(t.Context(), "golangci-lint", "custom")
 	buildCmd.Dir = projectRoot
 
-	buildCmd.Env = append(os.Environ(),
-		"GOEXPERIMENT=jsonv2",
-	)
+	buildCmd.Env = os.Environ()
 
 	if output, err := buildCmd.CombinedOutput(); err != nil {
 		t.Fatalf("golangci-lint custom failed: %v\n%s", err, output)
@@ -272,9 +270,7 @@ linters:
 	)
 	runCmd.Dir = tmpDir
 
-	runCmd.Env = append(os.Environ(),
-		"GOEXPERIMENT=jsonv2",
-	)
+	runCmd.Env = os.Environ()
 
 	output, _ := runCmd.CombinedOutput()
 

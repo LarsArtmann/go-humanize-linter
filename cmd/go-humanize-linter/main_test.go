@@ -79,7 +79,7 @@ func TestCLI_RunOnCleanCode(t *testing.T) {
 		context.Background(), binary, testdata,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	output, err := cmd.CombinedOutput()
 	if err != nil {
@@ -101,7 +101,7 @@ func TestCLI_RunOnPositiveFinding(t *testing.T) {
 		context.Background(), binary, "--quiet", testdata,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	output, _ := cmd.CombinedOutput()
 
@@ -120,7 +120,7 @@ func TestCLI_EnableFilter(t *testing.T) {
 		context.Background(), binary, "--quiet", "--enable", "H003", testdata,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	output, err := cmd.CombinedOutput()
 	if err != nil {
@@ -408,7 +408,7 @@ func TestCLI_VersionFlag(t *testing.T) {
 		context.Background(), binary, "--version",
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	var stdout, stderr bytes.Buffer
 
@@ -440,7 +440,7 @@ func TestCLI_RulesFlag(t *testing.T) {
 		context.Background(), binary, "--rules",
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	var stdout, stderr bytes.Buffer
 
@@ -474,7 +474,7 @@ func TestCLI_ListFiles(t *testing.T) {
 		context.Background(), binary, "--list-files", cleanDir,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -502,7 +502,7 @@ func TestCLI_ExplainFlag(t *testing.T) {
 		context.Background(), binary, "--explain", "H001",
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -527,7 +527,7 @@ func TestCLI_ExplainFlagUnknownRule(t *testing.T) {
 		context.Background(), binary, "--explain", "H999",
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	err := cmd.Run()
 	if err == nil {
@@ -554,7 +554,7 @@ func TestCLI_SARIFOutput(t *testing.T) {
 		context.Background(), binary, "--quiet", "--format", "sarif", testdata,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, _ := cmd.CombinedOutput()
 
@@ -643,7 +643,7 @@ func TestCLI_OutputToFile(t *testing.T) {
 		context.Background(), binary, "--quiet", "--output", outFile, testdata,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	var stderr bytes.Buffer
 
@@ -882,7 +882,7 @@ func main() {
 		context.Background(), binary, "--quiet", dir,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, err := cmd.CombinedOutput()
 	if err == nil {
@@ -894,7 +894,7 @@ func main() {
 		context.Background(), binary, "--quiet", "--min-confidence", "high", dir,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, err = cmd.CombinedOutput()
 	if err != nil {
@@ -929,7 +929,7 @@ func main() {
 		context.Background(), binary, "--quiet", "--verify-suppressions", dir,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, err := cmd.CombinedOutput()
 	if err == nil {
@@ -974,7 +974,7 @@ func main() {
 		context.Background(), binary, "--quiet", "--verify-suppressions", dir,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, err := cmd.CombinedOutput()
 	if err == nil {
@@ -1030,7 +1030,7 @@ func main() {
 		context.Background(), binary, "--quiet", "--verify-suppressions", dir,
 	)
 
-	cmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	cmd.Env = os.Environ()
 
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -1074,7 +1074,7 @@ func main() {
 		context.Background(), binary, "--quiet", "--save-baseline", baselinePath, dir,
 	)
 
-	saveCmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	saveCmd.Env = os.Environ()
 
 	if _, err := saveCmd.CombinedOutput(); err == nil {
 		t.Fatal("expected non-zero exit when saving baseline with findings")
@@ -1086,7 +1086,7 @@ func main() {
 		context.Background(), binary, "--quiet", "--behavior-delta", baselinePath, dir,
 	)
 
-	deltaCmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	deltaCmd.Env = os.Environ()
 
 	out, err := deltaCmd.CombinedOutput()
 	if err != nil {
@@ -1121,7 +1121,7 @@ func main() {
 		context.Background(), binary, "--quiet", "--behavior-delta", baselinePath, dir,
 	)
 
-	deltaCmd.Env = append(os.Environ(), "GOEXPERIMENT=jsonv2")
+	deltaCmd.Env = os.Environ()
 
 	out, err = deltaCmd.CombinedOutput()
 	if err == nil {
