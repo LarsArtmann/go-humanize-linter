@@ -1,0 +1,94 @@
+name: Weekly ritual
+
+# Weekly health check that runs independently of pushes: a self-scan with
+# suppression verification (stale //nolint:gohumanize directives only surface
+# when the code they silenced is refactored away) and an upstream watch on
+# dustin/go-humanize tags (a new tag may unlock a new rule; see AGENTS.md
+# "Upstream-tag watch"). Opens one deduplicated issue when something needs
+# a human. Triage steps: docs/validation/weekly-ritual.md
+
+on:
+  schedule:
+    # Mondays 06:00 UTC
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  GOEXPERIMENT: jsonv2
+
+jobs:
+  ritual:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Go directive guard (go.mod vs pinned Go versions)
+        run: ./scripts/check-go-directive.sh
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+
+      - name: Build HEAD binary
+        run: go build -o /tmp/go-humanize-linter ./cmd/go-humanize-linter/
+
+      - name: Self-scan with suppression verification
+        id: self-scan
+        run: |
+          set +e
+          /tmp/go-humanize-linter --verify-suppressions --format json --output ritual-self-scan.json . > ritual-self-scan.txt 2>&1
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+          cat ritual-self-scan.txt
+
+      - name: Watch upstream go-humanize tags
+        id: upstream
+        run: |
+          latest="$(git ls-remote --tags https://github.com/dustin/go-humanize \
+            | sed 's|.*refs/tags/||' | grep -v '\^{}' | sort -V | tail -1)"
+          seen="$(cat .upstream-go-humanize-tag)"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          echo "seen=$seen" >> "$GITHUB_OUTPUT"
+          if [ "$latest" != "$seen" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "go-humanize moved: $seen -> $latest"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "go-humanize unchanged at $seen"
+          fi
+
+      - name: Upload self-scan report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f4368fa186 # v4.6.2
+        with:
+          name: weekly-ritual-self-scan
+          path: |
+            ritual-self-scan.json
+            ritual-self-scan.txt
+          if-no-files-found: warn
+          retention-days: 28
+
+      - name: Open or update ritual issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCAN_EXIT: ${{ steps.self-scan.outputs.exit }}
+          UPSTREAM_CHANGED: ${{ steps.upstream.outputs.changed }}
+          UPSTREAM_LATEST: ${{ steps.upstream.outputs.latest }}
+          UPSTREAM_SEEN: ${{ steps.upstream.outputs.seen }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: ./scripts/ritual-issue.sh
+
+      - name: Fail the run when the ritual needs attention
+        env:
+          SCAN_EXIT: ${{ steps.self-scan.outputs.exit }}
+          UPSTREAM_CHANGED: ${{ steps.upstream.outputs.changed }}
+        run: |
+          if [ "$SCAN_EXIT" != "0" ] || [ "$UPSTREAM_CHANGED" = "true" ]; then
+            echo "ritual needs attention (self-scan exit $SCAN_EXIT, upstream changed: $UPSTREAM_CHANGED)"
+            exit 1
+          fi
