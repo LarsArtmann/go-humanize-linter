@@ -26,7 +26,14 @@ mkdir -p "$outdir"
 # go.mod, but only when <root>/<cat> itself is not a module (its scan would
 # already cover the child). Directories the walker skips are skipped here too.
 find_depth1() {
-  find "$root" -mindepth 2 -maxdepth 2 -name go.mod -printf '%h\n' 2>/dev/null
+  local repo
+  while IFS= read -r repo; do
+    if [[ -f "$repo/go.mod" ]]; then
+      printf '%s\n' "$repo"
+    fi
+  done < <(find "$root" -mindepth 1 -maxdepth 1 -type d \
+    ! -name '.*' ! -name '*.bak' ! -name vendor ! -name node_modules \
+    ! -name archived ! -name forks ! -name __pycache__ 2>/dev/null | sort)
 }
 find_depth2() {
   local category child
@@ -71,11 +78,13 @@ root, outdir, module_count = sys.argv[1], pathlib.Path(sys.argv[2]), int(sys.arg
 findings = []
 for path in sorted((outdir / ".per-module").glob("*.json")):
     try:
-        findings.extend(json.loads(path.read_text()).get("findings", []))
+        for finding in json.loads(path.read_text()).get("findings", []):
+            finding["module"] = path.stem.replace("__", "/")
+            findings.append(finding)
     except (OSError, ValueError) as error:
         print(f"warning: unreadable report {path.name}: {error}", file=sys.stderr)
 
-findings.sort(key=lambda f: (f["rule"], f["position"]["file"], f["position"]["line"]))
+findings.sort(key=lambda f: (f["rule"], f["module"], f["position"]["file"], f["position"]["line"]))
 (outdir / "sweep.json").write_text(json.dumps({"modules": module_count, "findings": findings}, indent=1) + "\n")
 
 by_rule = collections.Counter(f["rule"] for f in findings)
@@ -84,11 +93,11 @@ print(f"findings: {len(findings)}")
 for rule, hits in sorted(by_rule.items()):
     print(f"  {rule}: {hits}")
 print()
-print("| Rule | Confidence | Site | Message |")
-print("| ---- | ---------- | ---- | ------- |")
+print()
+print("| Rule | Confidence | Module | Site | Message |")
+print("| ---- | ---------- | ------ | ---- | ------- |")
 for f in findings:
     position = f["position"]
-    file = position["file"]
-    site = f"{file}:{position['line']}"
-    print(f"| {f['rule']} | {f['confidence']} | `{site}` | {f['message'].split(' — ')[0]} |")
+    site = f"{position['file']}:{position['line']}"
+    print(f"| {f['rule']} | {f['confidence']} | `{f['module']}` | `{site}` | {f['message'].split(' — ')[0]} |")
 PY
