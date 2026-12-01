@@ -46,7 +46,11 @@ func detectRelTimeFormat(fset *token.FileSet, file *ast.File, fn *ast.FuncDecl, 
 		return nil
 	}
 
-	confidence := finding.ConfidenceHigh
+	// A time difference plus an "ago" string is also the shape of a plain
+	// error message ("updated 3 days ago"). Only a duration threshold makes
+	// the function a relative-time formatter (corpus sweep 2026-12-01: the
+	// threshold-less hits were one error message and one prose sentence).
+	confidence := finding.ConfidenceMedium
 	if timeThreshold {
 		confidence = finding.ConfidenceFull
 	}

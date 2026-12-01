@@ -210,6 +210,16 @@ func TestRuleRelTime_Negative(t *testing.T) {
 	assertFindings(t, humanizelint.RuleRelTime(), "h003_negative", 0, "")
 }
 
+func TestRuleRelTime_NoThresholdIsMediumConfidence(t *testing.T) {
+	t.Parallel()
+
+	findings := assertFindings(t, humanizelint.RuleRelTime(), "h003_no_threshold", 1,
+		"when time.Since and an \"ago\" string appear without a duration threshold")
+	if findings[0].Confidence != finding.ConfidenceMedium {
+		t.Errorf("expected medium confidence without a time threshold, got %v", findings[0].Confidence)
+	}
+}
+
 func TestRuleRelTime_DotImport(t *testing.T) {
 	t.Parallel()
 
