@@ -42,3 +42,14 @@ func BenchmarkH010Detector(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkH012Detector measures the per-function cost of the H012
+// word-series detector on the positive fixture directory.
+func BenchmarkH012Detector(b *testing.B) {
+	for b.Loop() {
+		_, err := humanizelint.RuleWordSeries().Run(context.Background(), "testdata/h012_word_series")
+		if err != nil {
+			b.Fatal(err)
+		}
+	}
+}
