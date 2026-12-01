@@ -36,7 +36,6 @@ fi
 version="v${version#v}"
 
 export GOFLAGS=-mod=mod
-export GOEXPERIMENT=jsonv2
 export GOPROXY="https://proxy.golang.org,direct"
 
 # Accepts both the bare asset names (releases up to v0.6.0) and the

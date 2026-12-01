@@ -21,7 +21,6 @@ Thanks for your interest in contributing to go-humanize-linter!
 All `go` commands require:
 
 ```bash
-export GOEXPERIMENT=jsonv2
 ```
 
 (Nix sets it automatically. All dependencies are public — no `GOPRIVATE` setup needed.)
@@ -41,7 +40,6 @@ nix run .#coverage      # go test with coverage report
 ### Build Commands (direct Go)
 
 ```bash
-export GOEXPERIMENT=jsonv2
 go build ./...
 go test ./... -race -count=1
 go vet ./...

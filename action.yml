@@ -60,7 +60,6 @@ runs:
         WANT_VERSION: ${{ inputs.version }}
         RUNNER_OS_NAME: ${{ runner.os }}
         RUNNER_ARCH_NAME: ${{ runner.arch }}
-        GOEXPERIMENT: jsonv2
       run: |
         set -euo pipefail
         version="$WANT_VERSION"
@@ -100,7 +99,6 @@ runs:
     - name: Run go-humanize-linter
       shell: bash
       env:
-        GOEXPERIMENT: jsonv2
       run: |
         args=()
         if [ -n "${{ inputs.enable }}" ]; then

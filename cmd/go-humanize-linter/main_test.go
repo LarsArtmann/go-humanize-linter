@@ -41,7 +41,6 @@ func buildCLI(t *testing.T) string {
 
 		cmd.Env = append(
 			os.Environ(),
-			"GOEXPERIMENT=jsonv2",
 			"CGO_ENABLED=0",
 		)
 

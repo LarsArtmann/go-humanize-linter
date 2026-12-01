@@ -22,7 +22,6 @@ permissions:
   issues: write
 
 env:
-  GOEXPERIMENT: jsonv2
 
 jobs:
   ritual:

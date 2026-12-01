@@ -87,12 +87,6 @@
           "-X main.version=${version}"
         ];
 
-        extraBuildAttrs.preBuild = "export GOEXPERIMENT=jsonv2";
-
-        shellExtraEnv = {
-          GOEXPERIMENT = "jsonv2";
-        };
-
         devShellExtraPackages = pkgs: [
           pkgs.golines
           pkgs.gopls
@@ -126,9 +120,7 @@
             }/bin/${name}";
           };
 
-          goEnv = ''
-            export GOEXPERIMENT=jsonv2
-          '';
+          goEnv = "";
         in
         {
           treefmt.programs.golines = {
