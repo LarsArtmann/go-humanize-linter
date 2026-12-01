@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- `scripts/check-go-directive.sh`: a CI guard (first step of ci.yml and release.yml, before Setup Go) that fails when the go.mod `go` directive disagrees with the `go-version` pins in the workflows and `action.yml` or with the `flake.nix` `go_1_XX` devShell package. Tooling bumped the directive four times without repinning and main went red within minutes each time; a one-sided bump now fails in seconds.
+- The nix devShell apps (`test`, `lint`, ...) now use Go 1.27 (was `go_1_26`, below the go.mod floor of 1.27, so `nix run .#lint` exited 3 without a diagnostic). The guard found this on its first run.
 
 ### Changed
 
