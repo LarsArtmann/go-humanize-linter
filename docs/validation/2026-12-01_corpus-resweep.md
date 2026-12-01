@@ -19,7 +19,7 @@ fleet had grown rules H010 and H012 since the 2026-09-18 sweep.
 | Borderline              |                         | 1                     | 4                |
 | False positives         | 0                       | 0                     | 1                |
 
-Per rule: H001 1, H002 2, H003 5, H004 8, H010 1, H012 1. H005-H009 are silent.
+Per rule: H001 1, H002 2, H003 6, H004 7, H010 1, H012 1. H005-H009 are silent.
 
 The jump from 5 to 18 reflects two rules that did not exist in August (H010,
 H012) and rules whose detectors changed since; it was not re-derived per
@@ -75,5 +75,17 @@ No other rule produced a hard false positive, so no other filter changed.
 
 ```sh
 go build -o /tmp/ghl ./cmd/go-humanize-linter/
-/tmp/ghl --format json ~/projects > sweep.json
+/tmp/ghl --format json ~/projects > sweep.json                      # single pass
+scripts/corpus-sweep.sh /tmp/ghl ~/projects /tmp/sweep-out           # per-module pass
 ```
+
+**Nested modules (T38).** The 2026-09-18 sweep enumerated only repos with a
+root `go.mod`, which skips category layouts such as `games/KeyCountdown`.
+`scripts/corpus-sweep.sh` now discovers modules at depth 1 and 2 (a depth-2
+module counts only when its parent directory is not itself a module) and
+scans each one with a per-module timeout, writing `sweep.json` plus a
+per-module Markdown table. On this corpus: 236 modules (212 at depth 1, 24
+at depth 2), and the finding set is identical to the single pass (the walker
+already recursed into nested directories; the per-module pass adds
+attribution and coverage that does not depend on the walker's recursion).
+No depth-2 module produced a finding.
