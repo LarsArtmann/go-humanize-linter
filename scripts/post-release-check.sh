@@ -33,11 +33,23 @@ if [[ -z "$version" ]]; then
   echo "post-release-check: no v* tag found; pass the version explicitly" >&2
   exit 1
 fi
-version="${version#v}"
+version="v${version#v}"
 
 export GOFLAGS=-mod=mod
 export GOEXPERIMENT=jsonv2
 export GOPROXY="https://proxy.golang.org,direct"
+
+check_release_assets() {
+  local version="$1" repo="$2"
+  local assets
+  assets="$(gh release view "$version" --repo "$repo" --json assets --jq '[.assets[].name] | join(" ")')"
+  for want in "go-humanize-linter-$version-linux-amd64" "gohumanize-$version-linux-amd64"; do
+    if [[ " $assets " != *" $want "* ]]; then
+      echo "missing asset $want (present: $assets)"
+      return 1
+    fi
+  done
+}
 
 fail() {
   echo "post-release-check: $1" >&2
@@ -58,13 +70,18 @@ retry() {
   shift
   local attempt=1
   while true; do
-    if output="$(timeout "$timeout_seconds" "$@" 2>&1)"; then
+    if declare -F "$1" > /dev/null; then
+      output="$("$@" 2>&1)"
+    else
+      output="$(timeout "$timeout_seconds" "$@" 2>&1)"
+    fi
+    if [[ $? -eq 0 ]]; then
       echo "ok    $label"
       return 0
     fi
     if (( attempt >= retries )); then
       echo "FAIL  $label"
-      echo "$output" | sed 's/^/      /' >&2
+      echo "      ${output//$'\n'/$'\n'      }" >&2
       return 1
     fi
     echo "wait  $label (attempt $attempt/$retries: $(echo "$output" | head -1))"
@@ -76,7 +93,7 @@ retry() {
 echo "post-release-check: $module@$version"
 
 retry "proxy.golang.org serves the version" \
-  go list -m -json "${module}@${version}" > /dev/null ||
+  go list -m -json "${module}@${version}" ||
   fail "the module proxy does not serve $module@$version" \
     "proxy.golang.org has not indexed the tag yet (or the tag is missing / malformed)" \
     "the proxy needs 2-10 minutes after a tag push; a misspelled tag never propagates" \
@@ -87,7 +104,7 @@ trap 'rm -rf "$workdir"' EXIT
 (
   cd "$workdir"
   go mod init releasecheck >/dev/null 2>&1
-  retry "go get in a clean module" go get "${module}@${version}" > /dev/null
+  retry "go get in a clean module" go get "${module}@${version}"
 ) || fail "go get ${module}@${version} failed in a clean module" \
   "the proxy or checksum database does not have a consistent copy of the version" \
   "propagation delay between proxy.golang.org and sum.golang.org" \
@@ -95,7 +112,7 @@ trap 'rm -rf "$workdir"' EXIT
 
 (
   cd "$workdir"
-  retry "the version builds in a consumer module" go build "${module}/..." > /dev/null
+  retry "the version builds in a consumer module" go build "${module}/..."
 ) || fail "go build ${module}/... failed in a consumer module" \
   "the released source does not compile outside this repository" \
   "a dependency or go directive in the tag is not resolvable for consumers" \
@@ -116,15 +133,10 @@ PY
     "pkg.go.dev lags the proxy by a few minutes" \
     "wait and re-run; request the page once: https://pkg.go.dev/fetch/${module}@${version}"
 
-retry "GitHub Release v${version} has its assets" bash -c '
-  assets="$(gh release view "v$0" --repo "$1" --json assets --jq "[.assets[].name] | join(\" \")")"
-  for want in "go-humanize-linter-$0-linux-amd64" "gohumanize-$0-linux-amd64"; do
-    [[ " $assets " == *" $want "* ]] || { echo "missing asset $want"; exit 1; }
-  done
-' "$version" "${GITHUB_REPOSITORY:-LarsArtmann/go-humanize-linter}" ||
-  fail "GitHub Release v${version} lacks the expected assets" \
+retry "GitHub Release ${version} has its assets" check_release_assets "$version" "${GITHUB_REPOSITORY:-LarsArtmann/go-humanize-linter}" ||
+  fail "GitHub Release ${version} lacks the expected assets" \
     "the release workflow did not finish, or the asset naming changed" \
     "the tag push may have run while CI was red (AGENTS.md: never tag on red main)" \
-    "inspect: gh run list --workflow release.yml, then gh release view v${version}"
+    "inspect: gh run list --workflow release.yml, then gh release view ${version}"
 
 echo "post-release-check: OK, $module@$version is released and consumable"
