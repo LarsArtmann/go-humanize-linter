@@ -49,7 +49,7 @@
 
       go-standard = {
         pname = "go-humanize-linter";
-        vendorHash = "sha256-CyMXYFszvEO7L3vnAx7VO43pMtcwT6Ry3W/J6nM+ACw=";
+        vendorHash = "sha256-kz/1rfZEvhQ0TLkdJwXPjtnzC59mBSKok1BCPXJiAj0=";
         description = "AST linter that detects hand-rolled reimplementations of go-humanize";
         enableCheck = false;
         subPackages = [ "cmd/go-humanize-linter" ];

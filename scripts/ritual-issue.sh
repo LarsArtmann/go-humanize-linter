@@ -9,24 +9,24 @@ label="weekly-ritual"
 existing="$(gh issue list --state open --label "$label" --json number --jq '.[0].number')"
 
 scan_findings() {
-  if [[ -f ritual-self-scan.txt && -s ritual-self-scan.txt ]]; then
-    sed 's/^/    /' ritual-self-scan.txt
-  else
-    echo "    (no output)"
-  fi
+	if [[ -f ritual-self-scan.txt && -s ritual-self-scan.txt ]]; then
+		sed 's/^/    /' ritual-self-scan.txt
+	else
+		echo "    (no output)"
+	fi
 }
 
 if [[ "$SCAN_EXIT" == "0" && "$UPSTREAM_CHANGED" != "true" ]]; then
-  if [[ -n "$existing" ]]; then
-    gh issue close "$existing" --comment "Ritual clean again ($RUN_URL)."
-  fi
-    echo "ritual clean"
-  exit 0
+	if [[ -n "$existing" ]]; then
+		gh issue close "$existing" --comment "Ritual clean again ($RUN_URL)."
+	fi
+	echo "ritual clean"
+	exit 0
 fi
 
 body="The weekly ritual found something a human should triage. Check docs/validation/weekly-ritual.md."
 if [[ "$SCAN_EXIT" != "0" ]]; then
-  body+="
+	body+="
 
 ## Self-scan (exit $SCAN_EXIT)
 
@@ -34,7 +34,7 @@ Findings or stale suppressions in this repository, scanned with the HEAD binary:
 $(scan_findings)"
 fi
 if [[ "$UPSTREAM_CHANGED" == "true" ]]; then
-  body+="
+	body+="
 
 ## Upstream go-humanize moved
 
@@ -46,8 +46,8 @@ body+="
 Run: $RUN_URL"
 
 if [[ -n "$existing" ]]; then
-  gh issue edit "$existing" --body "$body"
-  echo "updated issue #$existing"
+	gh issue edit "$existing" --body "$body"
+	echo "updated issue #$existing"
 else
-  gh issue create --title "$title" --label "$label" --body "$body"
+	gh issue create --title "$title" --label "$label" --body "$body"
 fi

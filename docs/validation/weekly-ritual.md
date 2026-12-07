@@ -8,10 +8,10 @@ issue.
 
 ## What it checks
 
-| Check                | How                                                                                 | Why weekly                                                                                                         |
-| -------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Self-scan            | HEAD binary, `--verify-suppressions --format json` over the repo (artifact: `weekly-ritual-self-scan`) | A `//nolint:gohumanize` directive goes stale only when the code it silenced is refactored away; CI's self-scan does not verify suppressions |
-| Upstream tag watch   | `git ls-remote --tags` on `dustin/go-humanize`, compared with `.upstream-go-humanize-tag` | A new upstream tag can unlock a new rule (v1.1.0 produced H010)                                                     |
+| Check              | How                                                                                                    | Why weekly                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Self-scan          | HEAD binary, `--verify-suppressions --format json` over the repo (artifact: `weekly-ritual-self-scan`) | A `//nolint:gohumanize` directive goes stale only when the code it silenced is refactored away; CI's self-scan does not verify suppressions |
+| Upstream tag watch | `git ls-remote --tags` on `dustin/go-humanize`, compared with `.upstream-go-humanize-tag`              | A new upstream tag can unlock a new rule (v1.1.0 produced H010)                                                                             |
 
 ## Triage steps
 

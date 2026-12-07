@@ -11,62 +11,71 @@
 set -euo pipefail
 
 if [[ $# -ne 3 ]]; then
-  echo "usage: scripts/corpus-sweep.sh <binary> <root> <out-dir>" >&2
-  exit 1
+	echo "usage: scripts/corpus-sweep.sh <binary> <root> <out-dir>" >&2
+	exit 1
 fi
 
 binary="$(readlink -f "$1")"
 root="$(readlink -f "$2")"
 outdir="$3"
-[[ -x "$binary" ]] || { echo "corpus-sweep: $1 is not an executable" >&2; exit 1; }
-[[ -d "$root" ]] || { echo "corpus-sweep: $2 is not a directory" >&2; exit 1; }
+[[ -x "$binary" ]] || {
+	echo "corpus-sweep: $1 is not an executable" >&2
+	exit 1
+}
+[[ -d "$root" ]] || {
+	echo "corpus-sweep: $2 is not a directory" >&2
+	exit 1
+}
 mkdir -p "$outdir"
 
 # Depth-1 modules: <root>/<repo>/go.mod. Depth-2 modules: <root>/<cat>/<repo>/
 # go.mod, but only when <root>/<cat> itself is not a module (its scan would
 # already cover the child). Directories the walker skips are skipped here too.
 find_depth1() {
-  local repo
-  while IFS= read -r repo; do
-    if [[ -f "$repo/go.mod" ]]; then
-      printf '%s\n' "$repo"
-    fi
-  done < <(find "$root" -mindepth 1 -maxdepth 1 -type d \
-    ! -name '.*' ! -name '*.bak' ! -name vendor ! -name node_modules \
-    ! -name archived ! -name forks ! -name __pycache__ 2>/dev/null | sort)
+	local repo
+	while IFS= read -r repo; do
+		if [[ -f "$repo/go.mod" ]]; then
+			printf '%s\n' "$repo"
+		fi
+	done < <(find "$root" -mindepth 1 -maxdepth 1 -type d \
+		! -name '.*' ! -name '*.bak' ! -name vendor ! -name node_modules \
+		! -name archived ! -name forks ! -name __pycache__ 2>/dev/null | sort)
 }
 find_depth2() {
-  local category child
-  while IFS= read -r category; do
-    if [[ -f "$category/go.mod" ]]; then
-      continue
-    fi
-    while IFS= read -r child; do
-      if [[ -f "$child/go.mod" ]]; then
-        printf '%s\n' "$child"
-      fi
-    done < <(find "$category" -mindepth 1 -maxdepth 1 -type d \
-      ! -name '.*' ! -name '*.bak' ! -name vendor ! -name testdata \
-      ! -name node_modules ! -name archived ! -name forks ! -name __debug \
-      ! -name __pycache__ 2>/dev/null | sort)
-  done < <(find "$root" -mindepth 1 -maxdepth 1 -type d \
-    ! -name '.*' ! -name '*.bak' ! -name vendor ! -name node_modules \
-    ! -name archived ! -name forks 2>/dev/null | sort)
+	local category child
+	while IFS= read -r category; do
+		if [[ -f "$category/go.mod" ]]; then
+			continue
+		fi
+		while IFS= read -r child; do
+			if [[ -f "$child/go.mod" ]]; then
+				printf '%s\n' "$child"
+			fi
+		done < <(find "$category" -mindepth 1 -maxdepth 1 -type d \
+			! -name '.*' ! -name '*.bak' ! -name vendor ! -name testdata \
+			! -name node_modules ! -name archived ! -name forks ! -name __debug \
+			! -name __pycache__ 2>/dev/null | sort)
+	done < <(find "$root" -mindepth 1 -maxdepth 1 -type d \
+		! -name '.*' ! -name '*.bak' ! -name vendor ! -name node_modules \
+		! -name archived ! -name forks 2>/dev/null | sort)
 }
 
 modules="$(mktemp)"
 trap 'rm -rf "$modules" "$outdir/.per-module"' EXIT
-{ find_depth1; find_depth2; } | sort -u > "$modules"
+{
+	find_depth1
+	find_depth2
+} | sort -u >"$modules"
 
 mkdir -p "$outdir/.per-module"
 count=0
 while IFS= read -r module; do
-  count=$((count + 1))
-  key="${module#"$root"/}"
-  key="${key//\//__}"
-  timeout 300 "$binary" --format json --quiet "$module" \
-    > "$outdir/.per-module/$key.json" 2> "$outdir/.per-module/$key.err" || true
-done < "$modules"
+	count=$((count + 1))
+	key="${module#"$root"/}"
+	key="${key//\//__}"
+	timeout 300 "$binary" --format json --quiet "$module" \
+		>"$outdir/.per-module/$key.json" 2>"$outdir/.per-module/$key.err" || true
+done <"$modules"
 
 python3 - "$root" "$outdir" "$count" <<'PY'
 import collections

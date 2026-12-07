@@ -55,7 +55,7 @@ Commit at report time: `bbc3cc7` (`git rev-parse --short HEAD`).
 
 ## b) PARTIALLY DONE
 
-Nothing was started and left half-finished in the repo. Partially done *investigation*:
+Nothing was started and left half-finished in the repo. Partially done _investigation_:
 
 1. **Upstream feasibility assessment** — policy read, toolchain checked, blocker identified;
    NOT done: appetite check (no Discussion opened), no fork check, no dependency audit under
@@ -127,42 +127,42 @@ Nothing in the repo is broken by this session (zero edits). Process failures, ho
 Impact-sorted. Items 1–6 are operational and small; 7–15 are the upstream track; the rest is
 ROADMAP fuel from this session plus long-open items I noticed in the docs.
 
-| #  | Task                                                                                            | Impact | Size | Track        |
-|----|--------------------------------------------------------------------------------------------------|--------|------|--------------|
-| 1  | Diagnose red CI run `46567662519` (2/5 failing); fix or document                                 | High   | S    | Ops          |
-| 2  | Strip `GOEXPERIMENT=jsonv2` from `flake.nix`, `action.yml`, `scripts/post-release-check.sh`        | High   | S    | Ops          |
-| 3  | Strip it from the two integration tests (`main_test.go`, `plugin_integration_test.go`)             | High   | S    | Ops          |
-| 4  | Rewrite AGENTS.md "Critical: GOEXPERIMENT" section + README + CONTRIBUTING                         | High   | S    | Docs         |
-| 5  | Run `nix run .#test`, `.#lint`, `.#vet` after 2–4                                                 | High   | S    | Ops          |
-| 6  | Add CHANGELOG Unreleased entry for the jsonv2 requirement removal                                 | Med    | XS   | Docs         |
-| 7  | Decide support floor: Go 1.27-only vs keep 1.26 (Q3)                                              | High   | —    | Decision     |
-| 8  | Check whether a `LarsArtmann/golangci-lint` fork exists; if not, none needed yet                  | Med    | XS   | Upstream     |
-| 9  | Size the extraction: list which `pattern_*.go`/`rule_*.go` files depend on `go-finding`/SDK types | High   | S    | Upstream     |
-| 10 | Design the dep-free `analyzer/` package boundary (findings as `analysis.Diagnostic`, no SDK)       | High   | M    | Upstream     |
-| 11 | Decide how generated-file skipping works in a stdlib-only analyzer (gogenfilter is a dep)         | Med    | S    | Upstream     |
-| 12 | Confirm `go-finding`/`go-linter-sdk` build under Go 1.26 w/o jsonv2 (what upstream could import)  | Med    | S    | Upstream     |
-| 13 | Open the golangci-lint `new-linter-proposals` Discussion (after Q1/Q2 answered)                    | High   | S    | Upstream     |
-| 14 | Write the pitch: 12 rules, multi-signal FP design, real-corpus sweep numbers                        | High   | S    | Upstream     |
-| 15 | Revisit T18 (plugin index) decision if "no foreign-repo actions" has changed (Q2)                  | Med    | S    | Ecosystem    |
-| 16 | Cut v1.0: freeze rule IDs (prerequisite for upstream `WithSince`)                                  | High   | M    | Release      |
-| 17 | Implement the stdlib-only analyzer; make plugin AND CLI both consume it (kill the dual path)       | High   | L    | Architecture |
-| 18 | Update ROADMAP "Ecosystem & distribution" with the in-tree path + the `go 1.26` gate               | Med    | XS   | Docs         |
-| 19 | T34: guard against auto-commit daemon sweeping `go.mod` `go` directive bumps (4 recurrences)       | High   | S    | Ops          |
-| 20 | T37: `scripts/post-release-check.sh` bounded proxy/pkg.go.dev checks (open since v0.4.0)           | Med    | M    | Ops          |
-| 21 | Make the CLI print build commit in `--version` so stale PATH binaries are detectable                | Med    | S    | UX           |
-| 22 | Add a fleet-triage note/script that rebuilds from HEAD before scanning (`/tmp/ghl` recipe in AGENTS)| Med    | S    | Docs         |
-| 23 | H011 manual-si-parse (T29, deferred) — re-check on next `dustin/go-humanize` tag                   | Low    | M    | Rules        |
-| 24 | H003 inline `.String() + " ago"` detection (ROADMAP)                                               | Low    | S    | Rules        |
-| 25 | H006 `%.1f` + `TrimRight` combined detection (ROADMAP)                                             | Low    | S    | Rules        |
-| 26 | H010 `strings.NewReplacer(",", "")` strip form (ROADMAP; negative fixture exists)                   | Low    | S    | Rules        |
-| 27 | Auto-fix via `go-finding` `FixEngine` (ROADMAP)                                                    | Med    | L    | Feature      |
-| 28 | SARIF: rule descriptions, help URIs, fix suggestions (ROADMAP)                                      | Low    | M    | Feature      |
-| 29 | Output-change warnings (`--strict-compat`; ROADMAP)                                                | Low    | M    | Feature      |
-| 30 | Benchmark scan speed on k8s/cockroach with `benchstat` (ROADMAP)                                   | Low    | M    | Perf         |
-| 31 | Module-level SI/IEC consistency check (ROADMAP)                                                    | Low    | M    | Rules        |
-| 32 | Re-scan `darknet-monitor` with the v0.6.0 binary (open item from v0.5.0 self-review)               | Low    | S    | Fleet        |
-| 33 | Docs-health HARVEST this report's section (f) into TODO_LIST/ROADMAP (routing rigor per item)      | Med    | S    | Docs         |
-| 34 | Verify `encoding/json/v2` status in the Go 1.27 release notes; record it in AGENTS.md               | Low    | XS   | Docs         |
+| #  | Task                                                                                                 | Impact | Size | Track        |
+| -- | ---------------------------------------------------------------------------------------------------- | ------ | ---- | ------------ |
+| 1  | Diagnose red CI run `46567662519` (2/5 failing); fix or document                                     | High   | S    | Ops          |
+| 2  | Strip `GOEXPERIMENT=jsonv2` from `flake.nix`, `action.yml`, `scripts/post-release-check.sh`          | High   | S    | Ops          |
+| 3  | Strip it from the two integration tests (`main_test.go`, `plugin_integration_test.go`)               | High   | S    | Ops          |
+| 4  | Rewrite AGENTS.md "Critical: GOEXPERIMENT" section + README + CONTRIBUTING                           | High   | S    | Docs         |
+| 5  | Run `nix run .#test`, `.#lint`, `.#vet` after 2–4                                                    | High   | S    | Ops          |
+| 6  | Add CHANGELOG Unreleased entry for the jsonv2 requirement removal                                    | Med    | XS   | Docs         |
+| 7  | Decide support floor: Go 1.27-only vs keep 1.26 (Q3)                                                 | High   | —    | Decision     |
+| 8  | Check whether a `LarsArtmann/golangci-lint` fork exists; if not, none needed yet                     | Med    | XS   | Upstream     |
+| 9  | Size the extraction: list which `pattern_*.go`/`rule_*.go` files depend on `go-finding`/SDK types    | High   | S    | Upstream     |
+| 10 | Design the dep-free `analyzer/` package boundary (findings as `analysis.Diagnostic`, no SDK)         | High   | M    | Upstream     |
+| 11 | Decide how generated-file skipping works in a stdlib-only analyzer (gogenfilter is a dep)            | Med    | S    | Upstream     |
+| 12 | Confirm `go-finding`/`go-linter-sdk` build under Go 1.26 w/o jsonv2 (what upstream could import)     | Med    | S    | Upstream     |
+| 13 | Open the golangci-lint `new-linter-proposals` Discussion (after Q1/Q2 answered)                      | High   | S    | Upstream     |
+| 14 | Write the pitch: 12 rules, multi-signal FP design, real-corpus sweep numbers                         | High   | S    | Upstream     |
+| 15 | Revisit T18 (plugin index) decision if "no foreign-repo actions" has changed (Q2)                    | Med    | S    | Ecosystem    |
+| 16 | Cut v1.0: freeze rule IDs (prerequisite for upstream `WithSince`)                                    | High   | M    | Release      |
+| 17 | Implement the stdlib-only analyzer; make plugin AND CLI both consume it (kill the dual path)         | High   | L    | Architecture |
+| 18 | Update ROADMAP "Ecosystem & distribution" with the in-tree path + the `go 1.26` gate                 | Med    | XS   | Docs         |
+| 19 | T34: guard against auto-commit daemon sweeping `go.mod` `go` directive bumps (4 recurrences)         | High   | S    | Ops          |
+| 20 | T37: `scripts/post-release-check.sh` bounded proxy/pkg.go.dev checks (open since v0.4.0)             | Med    | M    | Ops          |
+| 21 | Make the CLI print build commit in `--version` so stale PATH binaries are detectable                 | Med    | S    | UX           |
+| 22 | Add a fleet-triage note/script that rebuilds from HEAD before scanning (`/tmp/ghl` recipe in AGENTS) | Med    | S    | Docs         |
+| 23 | H011 manual-si-parse (T29, deferred) — re-check on next `dustin/go-humanize` tag                     | Low    | M    | Rules        |
+| 24 | H003 inline `.String() + " ago"` detection (ROADMAP)                                                 | Low    | S    | Rules        |
+| 25 | H006 `%.1f` + `TrimRight` combined detection (ROADMAP)                                               | Low    | S    | Rules        |
+| 26 | H010 `strings.NewReplacer(",", "")` strip form (ROADMAP; negative fixture exists)                    | Low    | S    | Rules        |
+| 27 | Auto-fix via `go-finding` `FixEngine` (ROADMAP)                                                      | Med    | L    | Feature      |
+| 28 | SARIF: rule descriptions, help URIs, fix suggestions (ROADMAP)                                       | Low    | M    | Feature      |
+| 29 | Output-change warnings (`--strict-compat`; ROADMAP)                                                  | Low    | M    | Feature      |
+| 30 | Benchmark scan speed on k8s/cockroach with `benchstat` (ROADMAP)                                     | Low    | M    | Perf         |
+| 31 | Module-level SI/IEC consistency check (ROADMAP)                                                      | Low    | M    | Rules        |
+| 32 | Re-scan `darknet-monitor` with the v0.6.0 binary (open item from v0.5.0 self-review)                 | Low    | S    | Fleet        |
+| 33 | Docs-health HARVEST this report's section (f) into TODO_LIST/ROADMAP (routing rigor per item)        | Med    | S    | Docs         |
+| 34 | Verify `encoding/json/v2` status in the Go 1.27 release notes; record it in AGENTS.md                | Low    | XS   | Docs         |
 
 34 items. I stopped at 34 rather than pad to 50; items 23–31 are ROADMAP fuel, not commitments.
 
